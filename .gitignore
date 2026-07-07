@@ -1,0 +1,8 @@
+/squid/cache
+/squid/logs
+/squid/ssl_db/
+/squid/certs/*.key
+/squid/certs/*.pem
+/squid/squid.confx
+/downloads/
+/models/

@@ -1,0 +1,37 @@
+services:
+  portal:
+    image: caddy:2-alpine
+    container_name: ownersclub-portal
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./portal:/srv/portal:ro
+      - ./downloads:/srv/downloads:ro
+      - ./models:/srv/models:ro
+      - ./certs:/srv/certs:ro
+
+  squid:
+    build:
+      context: ./squid
+    container_name: ownersclub-squid
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./squid/squid.conf:/etc/squid/squid.conf:ro
+      - ./squid/cache:/var/spool/squid
+      - ./squid/logs:/var/log/squid
+      - ./squid/certs:/etc/squid/certs:ro
+      - ./squid/ssl_db:/var/lib/squid/ssl_db
+    command: >
+      sh -c "
+        chown -R proxy:proxy /var/spool/squid /var/log/squid /var/lib/squid/ssl_db;
+        rm -rf /var/lib/squid/ssl_db/db;
+        /usr/lib/squid/security_file_certgen -c -s /var/lib/squid/ssl_db/db -M 64MB;
+        chown -R proxy:proxy /var/spool/squid /var/log/squid /var/lib/squid/ssl_db;
+        /usr/sbin/squid -N -z -f /etc/squid/squid.conf;
+        rm -f /run/squid.pid;
+        /usr/sbin/squid -N -f /etc/squid/squid.conf
+      "
+

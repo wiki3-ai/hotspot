@@ -1,0 +1,27 @@
+{
+    auto_https off
+}
+
+:80 {
+    encode zstd gzip
+
+    handle_path /downloads/* {
+        root * /srv/downloads
+        file_server browse
+    }
+
+    handle_path /models/* {
+        root * /srv/models
+        file_server browse
+    }
+
+    handle_path /certs/* {
+        root * /srv/certs
+        file_server browse
+    }
+
+    handle {
+        root * /srv/portal
+        file_server
+    }
+}
