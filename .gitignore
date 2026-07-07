@@ -6,3 +6,5 @@
 /squid/squid.confx
 /downloads/
 /models/
+__pycache__/
+*.pyc

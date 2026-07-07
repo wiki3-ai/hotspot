@@ -24,6 +24,8 @@ services:
       - ./squid/logs:/var/log/squid
       - ./squid/certs:/etc/squid/certs:ro
       - ./squid/ssl_db:/var/lib/squid/ssl_db
+      - ./squid/hf-store-id.py:/usr/local/bin/hf-store-id.py:ro
+      - ./squid/storeid:/etc/squid/storeid:ro
     command: >
       sh -c "
         chown -R proxy:proxy /var/spool/squid /var/log/squid /var/lib/squid/ssl_db;
