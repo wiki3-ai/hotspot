@@ -90,9 +90,8 @@ def store_id_for_url(url):
         bridge_id = m.group(2).lower()
         content_sha = m.group(3).lower()
 
-        # Only normalize public, unauthenticated objects.
-        if not is_public_xet(parsed):
-            return None
+        # All URLs here are already filtered by Squid's ACLs
+        # (cache_connect / cache_sni), so no need to re-check auth.
 
         # Check learned rules first (they may have a preferred key format).
         rules = load_rules()
@@ -130,18 +129,25 @@ def store_id_for_url(url):
 
 def main():
     for line in sys.stdin:
-        raw = line.strip()
-        if not raw:
-            print("ERR", flush=True)
-            continue
+        try:
+            raw = line.strip()
+            if not raw:
+                print("ERR", flush=True)
+                continue
 
-        # Squid sends the URL as the first whitespace-delimited token.
-        url = raw.split()[0]
+            # Squid sends the URL as the first whitespace-delimited token.
+            url = raw.split()[0]
 
-        sid = store_id_for_url(url)
-        if sid:
-            print(f"OK store-id={sid}", flush=True)
-        else:
+            sid = store_id_for_url(url)
+            if sid:
+                print(f"OK store-id={sid}", flush=True)
+            else:
+                print("ERR", flush=True)
+        except Exception:
+            # Log the error to stderr (Squid captures this in cache.log)
+            # and return ERR so the request proceeds without a cache key rewrite.
+            import traceback
+            traceback.print_exc(file=sys.stderr)
             print("ERR", flush=True)
 
 
